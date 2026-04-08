@@ -1,0 +1,35 @@
+apiVersion: ifo.kubevirt.io/v1alpha1
+kind: OperationRuleSet
+metadata:
+  name: baremetalhost-rules
+spec:
+  component: openshift
+  target:
+    group: metal3.io
+    version: v1alpha1
+    resource: baremetalhosts
+  rules:
+    - operation: Inspecting
+      expression: |
+        has(object.status) &&
+        has(object.status.provisioning) &&
+        has(object.status.provisioning.state) &&
+        object.status.provisioning.state == "inspecting"
+    - operation: Preparing
+      expression: |
+        has(object.status) &&
+        has(object.status.provisioning) &&
+        has(object.status.provisioning.state) &&
+        object.status.provisioning.state == "preparing"
+    - operation: Provisioning
+      expression: |
+        has(object.status) &&
+        has(object.status.provisioning) &&
+        has(object.status.provisioning.state) &&
+        object.status.provisioning.state == "provisioning"
+    - operation: Deprovisioning
+      expression: |
+        has(object.status) &&
+        has(object.status.provisioning) &&
+        has(object.status.provisioning.state) &&
+        object.status.provisioning.state == "deprovisioning"

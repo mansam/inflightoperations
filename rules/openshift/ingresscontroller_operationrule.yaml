@@ -1,0 +1,31 @@
+apiVersion: ifo.kubevirt.io/v1alpha1
+kind: OperationRuleSet
+metadata:
+  name: ingresscontroller-operator-rules
+spec:
+  component: openshift
+  labels:
+    ifo.kubevirt.io/correlation-group: cluster-update
+    ifo.kubevirt.io/correlation-role: child
+  target:
+    group: operator.openshift.io
+    version: v1
+    resource: ingresscontrollers
+  rules:
+    - operation: LoadBalancerProvisioning
+      expression: |
+        has(object.status) &&
+        has(object.status.conditions) &&
+        object.status.conditions.exists(c, c.type == "LoadBalancerManaged" && c.status == "True") &&
+        object.status.conditions.exists(c, c.type == "LoadBalancerReady" && c.status == "False")
+    - operation: DNSProvisioning
+      expression: |
+        has(object.status) &&
+        has(object.status.conditions) &&
+        object.status.conditions.exists(c, c.type == "DNSManaged" && c.status == "True") &&
+        object.status.conditions.exists(c, c.type == "DNSReady" && c.status == "False")
+    - operation: CanaryFailing
+      expression: |
+        has(object.status) &&
+        has(object.status.conditions) &&
+        object.status.conditions.exists(c, c.type == "CanaryChecksSucceeding" && c.status == "False")

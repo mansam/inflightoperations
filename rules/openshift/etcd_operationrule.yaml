@@ -1,0 +1,29 @@
+apiVersion: ifo.kubevirt.io/v1alpha1
+kind: OperationRuleSet
+metadata:
+  name: etcd-operator-rules
+spec:
+  component: openshift
+  labels:
+    ifo.kubevirt.io/correlation-group: cluster-update
+    ifo.kubevirt.io/correlation-role: child
+  target:
+    group: operator.openshift.io
+    version: v1
+    resource: etcds
+  rules:
+    - operation: NodeRollout
+      expression: |
+        has(object.status) &&
+        has(object.status.conditions) &&
+        object.status.conditions.exists(c, c.type == "NodeInstallerProgressing" && c.status == "True")
+    - operation: InstallerControllerDegraded
+      expression: |
+        has(object.status) &&
+        has(object.status.conditions) &&
+        object.status.conditions.exists(c, c.type == "InstallerControllerDegraded" && c.status == "True")
+    - operation: StaticPodsDegraded
+      expression: |
+        has(object.status) &&
+        has(object.status.conditions) &&
+        object.status.conditions.exists(c, c.type == "StaticPodsDegraded" && c.status == "True")

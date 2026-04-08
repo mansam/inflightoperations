@@ -1,39 +1,32 @@
 apiVersion: ifo.kubevirt.io/v1alpha1
 kind: OperationRuleSet
 metadata:
-  name: csv-rules
+  name: installplan-rules
 spec:
-  component: olm
+  component: Operator Lifecycle Manager
   labels:
     ifo.kubevirt.io/correlation-group: olm-install
     ifo.kubevirt.io/correlation-role: child
   target:
     group: operators.coreos.com
     version: v1alpha1
-    resource: clusterserviceversions
+    resource: installplans
   rules:
-    - operation: Pending
+    - operation: Planning
       expression: |
         has(object.status) &&
         has(object.status.phase) &&
-        object.status.phase == "Pending"
+        object.status.phase == "Planning"
+
     - operation: Installing
       expression: |
         has(object.status) &&
         has(object.status.phase) &&
         object.status.phase == "Installing"
-    - operation: Replacing
+
+    - operation: RequiresApproval
       expression: |
         has(object.status) &&
         has(object.status.phase) &&
-        object.status.phase == "Replacing"
-    - operation: Deleting
-      expression: |
-        has(object.status) &&
-        has(object.status.phase) &&
-        object.status.phase == "Deleting"
-    - operation: Failing
-      expression: |
-        has(object.status) &&
-        has(object.status.phase) &&
-        object.status.phase == "Failed"
+        object.status.phase == "RequiresApproval"
+

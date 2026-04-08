@@ -3,7 +3,7 @@ kind: OperationRuleSet
 metadata:
   name: subscription-rules
 spec:
-  component: olm
+  component: Operator Lifecycle Manager
   labels:
     ifo.kubevirt.io/correlation-group: olm-install
     ifo.kubevirt.io/correlation-role: root

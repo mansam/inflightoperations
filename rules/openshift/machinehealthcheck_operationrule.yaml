@@ -1,0 +1,17 @@
+apiVersion: ifo.kubevirt.io/v1alpha1
+kind: OperationRuleSet
+metadata:
+  name: machinehealthcheck-rules
+spec:
+  component: openshift
+  target:
+    group: machine.openshift.io
+    version: v1beta1
+    resource: machinehealthchecks
+  rules:
+    - operation: Remediating
+      expression: |
+        has(object.status) &&
+        has(object.status.currentHealthy) &&
+        has(object.status.expectedMachines) &&
+        object.status.currentHealthy < object.status.expectedMachines

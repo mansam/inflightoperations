@@ -36,3 +36,8 @@ spec:
       expression: |
         has(object.status) && has(object.status.printableStatus) &&
         object.status.printableStatus == "WaitingForReceiver"
+    - operation: Unschedulable
+      expression: |
+        has(object.status) && has(object.status.printableStatus) &&
+        object.status.printableStatus == "ErrorUnschedulable"
+
